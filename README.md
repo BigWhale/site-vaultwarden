@@ -16,6 +16,10 @@ Very quicke self-hosted password manager
 
 ## First-time setup
 
+### 0. Generate the admin token
+
+Clone this somewhere. I have it in `/srv/sites/vaultwarden/`.
+
 ### 1. Generate the admin token
 
 ```bash
