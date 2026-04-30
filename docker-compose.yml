@@ -1,0 +1,44 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      - DOMAIN=https://${VAULTWARDEN_DOMAIN}
+      - TZ=Europe/Ljubljana
+      - SIGNUPS_ALLOWED=false        # flip to false after registering your accounts
+      - INVITATIONS_ALLOWED=true
+      - EMERGENCY_ACCESS_ALLOWED=true
+      - SENDS_ALLOWED=true
+      - WEB_VAULT_ENABLED=true
+      - ADMIN_TOKEN=${ADMIN_TOKEN}
+      - LOG_FILE=/data/vaultwarden.log
+      - LOG_LEVEL=warn
+      - EXTENDED_LOGGING=true
+      # SMTP - optional, really, only needed for invites, password resets, 2FA email, emergency access
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_FROM=${SMTP_FROM}
+      - SMTP_FROM_NAME=Vaultwarden
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_SECURITY=${SMTP_SECURITY}
+      - SMTP_USERNAME=${SMTP_USERNAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+    volumes:
+      - ./data:/data
+    networks:
+      - vaultwarden_net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: vaultwarden_cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - vaultwarden_net
+    depends_on:
+      - vaultwarden
+
+networks:
+  vaultwarden_net:
+    name: vaultwarden_net
+
